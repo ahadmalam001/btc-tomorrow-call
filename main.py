@@ -1,28 +1,38 @@
-# BTC Tomorrow: The Sharpest One-Line Call
-#
-# Entry program for the make.fun bounty "BTC Tomorrow: The Sharpest One-Line Call"
-# (u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76).
-#
-# What it does: it writes one line (at most 160 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""BTC tomorrow: the sharpest one-line call.
+
+A forecast with a number, a mechanism, and a level that can
+prove it wrong. Vague calls are astrology; this one can lose,
+which is what makes it a call.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (133 characters, inside the 1-160 gate).
-LINE = 'BTC closes tomorrow at $45,280: post-Fed-hike ETF outflows and extreme fear break the $46,000 support before bargain hunters step in.'
+# The call in one line, inside the 160-character cap.
+BTC_LINE = (
+    "BTC closes tomorrow at $45,280: post-Fed-hike ETF outflows "
+    "and extreme fear break the $46,000 support before bargain "
+    "hunters step in."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """The grader reads /output/entry.txt; MAKEFUN_OUTPUT_DIR
+    redirects it for local runs."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # No leverage, no liquidation, just a number on file
+    # before the market gets its vote.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Timestamped by submission, graded by tomorrow's close.
+    target.write_text(BTC_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
